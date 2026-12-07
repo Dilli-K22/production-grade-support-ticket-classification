@@ -128,6 +128,18 @@ flowchart TD
 - API readiness health check.
 - Render and Neon integration.
 
+### Security
+
+- API-key authentication protects the monitoring endpoint.
+- Monitoring requests require the `X-API-Key` HTTP header.
+- Authentication fails closed when the API key is not configured.
+- Prediction endpoint rate limiting: 30 requests per minute.
+- Invalid or missing monitoring API keys are rejected.
+- Production secrets are configured through environment variables and must never be committed to the repository.
+
+Note: Rate-limit counters use in-memory storage. They reset when the
+application restarts and are not shared across multiple instances.
+
 ## Live Deployment
 
 The application is deployed using:
@@ -286,35 +298,52 @@ Remove-Item Env:TEST_POSTGRES_DATABASE_URL
 
 The PostgreSQL integration tests require a dedicated local test database named `ticket_monitoring_test`.
 
-**Previously verified test result:** 92 passed.
+**Latest verified test results:**
+- 92 passed
+- 4 skipped
+- 0 failed
+- Execution time: 9.78 seconds
+
+The four skipped tests are PostgreSQL integration tests skipped because `TEST_POSTGRES_DATABASE_URL` was not configured during the latest test run.
 
 ## Project Structure
 
 ```text
-support-ticket-classifier/
+production-grade-support-ticket-classification/
+│
+├── .github/
+│   └── workflows/
+│
+├── configs/
+│
+├── experiments/
+│
+├── models/
+│
+├── reports/
 │
 ├── src/
 │   ├── api.py
 │   ├── settings.py
 │   └── monitoring/
 │
-├── models/
-│   └── ticket_classifier.joblib
-│
 ├── tests/
 │   ├── unit/
 │   └── integration/
 │
+├── .dockerignore
+├── .gitignore
 ├── Dockerfile
-├── docker-compose.yml
+├── compose.yaml
+├── pyproject.toml
 ├── requirements.txt
-├── requirements-runtime.txt
 ├── requirements-ci.txt
-├── README.md
-└── .gitignore
+├── requirements-lock.txt
+├── requirements-runtime.txt
+└── README.md
 ```
 
-This is a simplified overview; additional experiment, analysis, and project files are maintained in the repository.
+This is a simplified overview of the repository. The `experiments/`, `configs/`, and `reports/` directories contain supporting project resources.
 
 ## Skills Demonstrated
 
